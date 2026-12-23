@@ -76,7 +76,7 @@ No default password ships, and this is why. A known pair would be a working cred
 
 **`'x' is not a valid model`:** the model name is not in the supported list, also in [choosing a model](/docs/models).
 
-**A session reports that its profile is also open elsewhere:** this is an informational `sharedProfile` event, not an error. Both sessions continue against private copies and merge their own cookie and storage changes back when they close. If two sessions change the same key, the later merge wins; use separate profiles only when the runs must have isolated login state.
+**A session reports that its profile is also open elsewhere:** this is an informational `sharedProfile` event, not an error. Both sessions continue in their own browsers and merge their own cookie and storage changes back when they close. If two sessions change the same key, the later merge wins; use separate profiles only when the runs must have isolated login state.
 
 **Session errors at launch with `needs OPENAI_API_KEY` (or `ANTHROPIC_API_KEY`):** the model's provider key is missing from `.env`.
 
@@ -87,6 +87,7 @@ Read `failureKind` on the session first. It says in one word whether the failure
 | `failureKind` | Retrying the same request |
 | --- | --- |
 | `provider_rate_limit`, `provider_server_error`, `provider_connection_error`, `provider_timeout` | Worth it. Nothing about your task or the site caused this; `failureStatusCode` carries the provider's status |
+| `no_display_capacity` | Worth it, once another session has finished. Every virtual display was taken |
 | `session_timeout` | Only on a quieter host, or with a tighter task |
 | `budget_exceeded` | Only with a higher cap; see [cost control](/docs/cost) |
 | `invalid_output` | Not as-is. The model's reply was truncated or unusable; a simpler schema usually fixes it |

@@ -1,7 +1,7 @@
 # Deploying openbrowse.co
 
-Nothing here has been executed. No deployment has been made and no DNS has been
-touched. The apex still serves the old redirect described below.
+The site is live at https://openbrowse.co. Vercel builds every pull request as a
+preview and deploys `main` to production. DNS is on Cloudflare.
 
 ## What it is
 
@@ -19,16 +19,9 @@ header the site relies on cannot go missing without failing the build.
 
 ## Deploying
 
-```bash
-npm run check      # must pass before anything ships
-npx vercel         # preview
-npx vercel --prod  # production
-```
-
-Or connect the repository in the Vercel dashboard. The framework preset is
+Run `npm run check` before merging, then merge to `main`. The framework preset is
 Next.js and the build command is `npm run build`; leave the output directory at
-the Next.js default rather than `out`, since the app is no longer a static
-export.
+the Next.js default rather than `out`, since the app is not a static export.
 
 ## The published version tracks upstream
 
@@ -41,37 +34,14 @@ Two things keep it honest without anyone remembering to look. `ci.yml` runs
 `npm run check:citation`, which fails if this repository names a different
 release from the upstream `CITATION.cff`. The daily `refresh-openapi.yml` cron
 regenerates the file alongside the API spec and opens a pull request, so a new
-upstream release reaches the site on its own.
+upstream release is ready to merge without anyone writing it. If prose has drifted
+from the application as well, the pull request lists what to correct and the run
+fails.
+
+GitHub disables scheduled workflows after 60 days without repository activity.
+If the site falls behind upstream, look there first: `gh workflow list --all`
+shows it, and `gh workflow enable` turns each one back on.
 
 To move it by hand, run `npm run sync:citation`. To read it from a local
 checkout rather than GitHub, set `OPENBROWSE_CFF` to that checkout's
 `CITATION.cff`.
-
-## Replacing the apex 301
-
-`openbrowse.co` currently returns a Cloudflare-edge 301 to the GitHub
-repository. Pointing DNS at Vercel does **not** remove it: Redirect Rules and
-Bulk Redirects execute at Cloudflare's edge before any origin is consulted, so
-the rule has to be found and deleted.
-
-It could be configured in any of these places, and more than one may exist.
-Check all of them rather than stopping at the first hit:
-
-1. **Rules → Redirect Rules** (zone level, static or dynamic)
-2. **Rules → Bulk Redirects** (account-level list bound to this zone; check both
-   the list and its binding)
-3. **Rules → Page Rules** (legacy "Forwarding URL", common on older zones)
-4. **DNS → Records** (a record pointing straight at GitHub Pages is a proxy
-   rather than a redirect, but still has to be repointed)
-5. **Workers Routes** for the zone (a separate Worker bound to
-   `openbrowse.co/*` could be issuing the 301 itself)
-
-### Order of operations, no downtime
-
-1. Deploy to Vercel and verify the whole site on its `.vercel.app` URL.
-2. Add `openbrowse.co` as a domain in the Vercel project. It will tell you which
-   DNS records to set.
-3. Set those records at Cloudflare, with the proxy **off** (grey cloud) so
-   Vercel can issue its own certificate.
-4. **Last:** delete or disable whichever redirect from the list above is still
-   firing, and confirm the apex serves the site rather than a 301.

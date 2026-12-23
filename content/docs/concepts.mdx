@@ -9,9 +9,9 @@ This page is the map. Everything on it is observable in the live view, and each 
 
 When you create a session with a task, the instance allocates a **display slot**: a fresh Xvfb virtual display at 1920x1080, an `x11vnc` server attached to it, and a `websockify` bridge serving noVNC to your browser. It then launches a stealth-configured Chromium on that display, supplied by CloakBrowser, the library that provides the patched browser binary with its own user-data directory and a Chrome DevTools Protocol port, and connects the agent to it over CDP. This is why the live view shows a real browser rather than a replay: the stream is the actual X display the agent is working on.
 
-Port allocation is deterministic per slot: displays start at `:10`, VNC ports at `5900` plus the display number, noVNC ports at `6080`, and CDP ports at `9222`. The number of slots is `MAX_CONCURRENT_SESSIONS` (default 1). Over the cap the create call still returns straight away: the session is accepted and its run waits for a slot inside its own task, so a burst of submissions queues rather than blocking the caller or failing. A keep-alive session parked between follow-ups gives its slot up to a newly started run, oldest first, so a browser nobody is using cannot hold a one-slot host indefinitely. Concurrent runs may share one browser profile: each uses a private storage-state copy and merges only its own changes back when it closes.
+Port allocation is deterministic per slot: displays start at `:10`, VNC ports at `5900` plus the display number, noVNC ports at `6080`, and CDP ports at `9222`. The number of slots is `MAX_CONCURRENT_SESSIONS` (default 1). Over the cap the create call still returns straight away: the session is accepted and its run waits for a slot inside its own task, so a burst of submissions queues rather than blocking the caller or failing. A keep-alive session parked between follow-ups gives its slot up to a newly started run, oldest first, so a browser nobody is using cannot hold a one-slot host indefinitely. Concurrent runs may share one browser profile: each loads the profile into its own browser and merges only its own changes back when it closes.
 
-If a `profileId` was given, the profile's storage state (cookies plus per-origin `localStorage` and `sessionStorage`) is copied into the browser before the run. When the browser closes, a three-way merge applies that session's changes to the profile without discarding unrelated changes from other sessions. See [profiles](/docs/profiles).
+If a `profileId` was given, the profile's cookies and each site's `localStorage` are loaded into the browser's own storage before the agent takes over, so a page only ever sees its own site's data. Cookies are saved back to the profile every minute while the run goes on. When the browser closes, a three-way merge applies that session's changes to the profile without discarding unrelated changes from other sessions. See [profiles](/docs/profiles).
 
 ## The goal pre-flight
 
@@ -89,6 +89,7 @@ A run that fails inside the agent loop carries a typed classification rather tha
 | `provider_timeout` | The provider accepted the request and did not answer in time |
 | `provider_error` | Some other error the provider returned a status code with |
 | `session_timeout` | The run exceeded its own time limit rather than the provider's |
+| `no_display_capacity` | Every virtual display was taken, so no browser could start; `failureStatusCode` is 503 |
 | `invalid_output` | The model's reply was truncated or otherwise unusable |
 | `budget_exceeded` | The run hit `maxCostUsd`; see [cost control](/docs/cost), which explains what is kept |
 | `agent_failure` | The agent gave up, **or the run never started**: a missing provider key and a session row with no task both land here before a single step runs |

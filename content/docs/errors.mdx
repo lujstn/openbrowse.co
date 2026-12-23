@@ -41,7 +41,7 @@ Never blindly repeat a `POST` after a network interruption. First list or retrie
 
 ## Session failures
 
-When a session ends in `error`, `failureKind` tells you whether a retry is sensible. `provider_rate_limit`, `provider_server_error`, `provider_connection_error` and `provider_timeout` describe failures outside the task itself and are normally worth retrying with back-off. `failureStatusCode` carries the upstream provider status where one exists.
+When a session ends in `error`, `failureKind` tells you whether a retry is sensible. `provider_rate_limit`, `provider_server_error`, `provider_connection_error` and `provider_timeout` describe failures outside the task itself and are normally worth retrying with back-off. `failureStatusCode` carries the upstream provider status where one exists. `no_display_capacity` is also temporary: every virtual display was in use, so retry once a session has finished.
 
 `session_timeout`, `invalid_output`, `budget_exceeded` and ordinary agent failures need investigation before a repeat. They often point to a task that is too broad, a schema that is too strict, a model choice that does not fit the work, or a `maxCostUsd` cap that stopped the run. A session interrupted by a server restart may have no `failureKind`; its `lastStepSummary` and step feed are the source of truth.
 
