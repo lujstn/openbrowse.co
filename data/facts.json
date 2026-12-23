@@ -762,6 +762,13 @@
       "prose": "up to 30,000 characters of a page"
     },
     {
+      "key": "fill_from_pages_call_timeout_seconds",
+      "value": "240",
+      "source": "openbrowse/agent/tools.py",
+      "pattern": "(?m)^_FILL_CALL_TIMEOUT_S = (\\d+)$",
+      "prose": "gives each page 240 seconds"
+    },
+    {
       "key": "fill_from_pages_batch",
       "value": "16",
       "source": "openbrowse/agent/tools.py",
@@ -1461,6 +1468,15 @@
       "pattern": "\\{served\\} declined this step \"\\s+f\"\\(safety classifier: ",
       "requiredProse": [
         "declined this step (safety classifier: "
+      ],
+      "forbiddenProse": []
+    },
+    {
+      "key": "fill_from_pages_skips_nested_objects",
+      "source": "openbrowse/agent/tools.py",
+      "pattern": "and not _holds_objects\\(store\\.item_model\\.model_fields\\[f\\]\\.annotation\\)",
+      "requiredProse": [
+        "Fields that hold nested objects are left to the agent"
       ],
       "forbiddenProse": []
     },
