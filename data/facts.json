@@ -7,39 +7,39 @@
   ],
   "facts": [
     {
-      "key": "step_timeout_seconds",
-      "value": "520",
+      "key": "step_timeout_margin_seconds",
+      "value": "40",
       "source": "openbrowse/agent/runner.py",
-      "pattern": "\"step_timeout\": (\\d+),",
-      "prose": "the whole step has 520 seconds"
+      "pattern": "llm_call_timeout\\(effort\\) \\+ _SANDBOX_CAP_S \\+ (\\d+)",
+      "prose": "plus the script's and 40 seconds more: 520 seconds by default, 640 at `high` and 820 above it"
     },
     {
       "key": "llm_timeout_seconds",
       "value": "180",
       "source": "openbrowse/agent/runner.py",
-      "pattern": "\"llm_timeout\": (\\d+),",
+      "pattern": "_DEFAULT_CALL_TIMEOUT_S = (\\d+)",
       "prose": "each LLM call 180 seconds"
     },
     {
-      "key": "anthropic_client_timeout_seconds",
-      "value": "180",
+      "key": "llm_timeout_high_seconds",
+      "value": "300",
       "source": "openbrowse/agent/runner.py",
-      "pattern": "(?m)^\\s*\"timeout\": (\\d+),$",
-      "prose": "180 seconds for Anthropic"
+      "pattern": "_CALL_TIMEOUT_S: dict\\[str, int\\] = \\{\"high\": (\\d+)",
+      "prose": "rising to 300 at reasoning `high`"
     },
     {
-      "key": "openai_client_timeout_long_effort_seconds",
-      "value": "240",
+      "key": "llm_timeout_xhigh_and_max_seconds",
+      "value": "480",
       "source": "openbrowse/agent/runner.py",
-      "pattern": "timeout=(\\d+) if effort in _OPENAI_LONG_EFFORTS",
-      "prose": "rising to 240 at reasoning"
+      "pattern": "_CALL_TIMEOUT_S: dict\\[str, int\\] = \\{\"high\": \\d+, \"xhigh\": (\\d+), \"max\": \\1\\}",
+      "prose": "480 at `xhigh` and `max`"
     },
     {
       "key": "openai_client_timeout_default_seconds",
       "value": "90",
       "source": "openbrowse/agent/runner.py",
       "pattern": "if effort in _OPENAI_LONG_EFFORTS else (\\d+),",
-      "prose": "and 90 for OpenAI"
+      "prose": "OpenAI's is 90 seconds below `high`"
     },
     {
       "key": "max_actions_per_step",
@@ -110,14 +110,14 @@
     },
     {
       "key": "anthropic_models",
-      "value": "claude-fable-5, claude-mythos-5, claude-sonnet-5, claude-sonnet-4-6, claude-opus-5, claude-opus-4-8, claude-opus-4-7, claude-opus-4-6",
+      "value": "claude-fable-5-2, claude-fable-5-1, claude-fable-5, claude-mythos-5-2, claude-mythos-5-1, claude-mythos-5, claude-haiku-5-5, claude-sonnet-5-6, claude-sonnet-5-5, claude-sonnet-5, claude-sonnet-4-6, claude-opus-5-6, claude-opus-5-5, claude-opus-5, claude-opus-4-8, claude-opus-4-7, claude-opus-4-6",
       "mode": "tokens",
       "source": "openbrowse/agent/runner.py",
       "pattern": "_ANTHROPIC_MODELS: tuple\\[str, \\.\\.\\.\\] = \\(([^)]*)\\)"
     },
     {
       "key": "openai_models",
-      "value": "gpt-5.6-sol, gpt-5.6-terra, gpt-5.6-luna",
+      "value": "gpt-6.3-astra, gpt-6.2-astra, gpt-6.2-sol, gpt-6.1-sol, gpt-6.1-terra, gpt-6-astra, gpt-6-sol, gpt-6-luna, gpt-5.6-sol, gpt-5.6-terra, gpt-5.6-luna",
       "mode": "tokens",
       "source": "openbrowse/agent/runner.py",
       "pattern": "_OPENAI_MODELS: tuple\\[str, \\.\\.\\.\\] = \\(([^)]*)\\)"
@@ -141,7 +141,7 @@
       "value": "reasoning cannot be disabled on",
       "source": "openbrowse/agent/runner.py",
       "pattern": "f\"(reasoning cannot be disabled on) \\{model\\}\\. \"",
-      "prose": "reject it with `reasoning cannot be disabled on claude-fable-5`"
+      "prose": "for example with `reasoning cannot be disabled on claude-fable-5`"
     },
     {
       "key": "missing_provider_key_error_message",
@@ -268,6 +268,125 @@
       "prose": "| `gpt-5.6-luna` | `none` to `max` | `max` | `medium` |"
     },
     {
+      "key": "provider_default_effort_claude_opus_5_6",
+      "value": "medium",
+      "source": "openbrowse/agent/runner.py",
+      "pattern": "\"claude-opus-5-6\": ModelReasoning\\([^,]+, \"(\\w+)\"",
+      "prose": "| `claude-opus-5.6` | `low` to `max` | `medium` | `medium` |"
+    },
+    {
+      "key": "provider_default_effort_claude_opus_5_5",
+      "value": "medium",
+      "source": "openbrowse/agent/runner.py",
+      "pattern": "\"claude-opus-5-5\": ModelReasoning\\([^,]+, \"(\\w+)\"",
+      "prose": "| `claude-opus-5.5` | `low` to `max` | `medium` | `medium` |"
+    },
+    {
+      "key": "provider_default_effort_claude_sonnet_5_6",
+      "value": "medium",
+      "source": "openbrowse/agent/runner.py",
+      "pattern": "\"claude-sonnet-5-6\": ModelReasoning\\([^,]+, \"(\\w+)\"",
+      "prose": "| `claude-sonnet-5.6` | `low` to `max` | `medium` | `medium` |"
+    },
+    {
+      "key": "provider_default_effort_claude_sonnet_5_5",
+      "value": "high",
+      "source": "openbrowse/agent/runner.py",
+      "pattern": "\"claude-sonnet-5-5\": ModelReasoning\\([^,]+, \"(\\w+)\"",
+      "prose": "| `claude-sonnet-5.5` | `low` to `max` | `high` | `high` |"
+    },
+    {
+      "key": "provider_default_effort_claude_haiku_5_5",
+      "value": "medium",
+      "source": "openbrowse/agent/runner.py",
+      "pattern": "\"claude-haiku-5-5\": ModelReasoning\\([^,]+, \"(\\w+)\"",
+      "prose": "| `claude-haiku-5.5` | `low` to `max` | `medium` | `medium` |"
+    },
+    {
+      "key": "provider_default_effort_claude_fable_5_2",
+      "value": "high",
+      "source": "openbrowse/agent/runner.py",
+      "pattern": "\"claude-fable-5-2\": ModelReasoning\\([^,]+, \"(\\w+)\"",
+      "prose": "| `claude-fable-5.2` | `low` to `max` | `high` | `high` |"
+    },
+    {
+      "key": "provider_default_effort_claude_fable_5_1",
+      "value": "high",
+      "source": "openbrowse/agent/runner.py",
+      "pattern": "\"claude-fable-5-1\": ModelReasoning\\([^,]+, \"(\\w+)\"",
+      "prose": "| `claude-fable-5.1` | `low` to `max` | `high` | `high` |"
+    },
+    {
+      "key": "provider_default_effort_claude_mythos_5_2",
+      "value": "high",
+      "source": "openbrowse/agent/runner.py",
+      "pattern": "\"claude-mythos-5-2\": ModelReasoning\\([^,]+, \"(\\w+)\"",
+      "prose": "| `claude-mythos-5.2` | `low` to `max` | `high` | `high` |"
+    },
+    {
+      "key": "provider_default_effort_claude_mythos_5_1",
+      "value": "high",
+      "source": "openbrowse/agent/runner.py",
+      "pattern": "\"claude-mythos-5-1\": ModelReasoning\\([^,]+, \"(\\w+)\"",
+      "prose": "| `claude-mythos-5.1` | `low` to `max` | `high` | `high` |"
+    },
+    {
+      "key": "provider_default_effort_gpt_6_3_astra",
+      "value": "medium",
+      "source": "openbrowse/agent/runner.py",
+      "pattern": "\"gpt-6\\.3-astra\": ModelReasoning\\([^,]+, \"(\\w+)\"",
+      "prose": "| `gpt-6.3-astra` | `low` to `max` | `medium` | `medium` |"
+    },
+    {
+      "key": "provider_default_effort_gpt_6_2_astra",
+      "value": "medium",
+      "source": "openbrowse/agent/runner.py",
+      "pattern": "\"gpt-6\\.2-astra\": ModelReasoning\\([^,]+, \"(\\w+)\"",
+      "prose": "| `gpt-6.2-astra` | `low` to `max` | `medium` | `medium` |"
+    },
+    {
+      "key": "provider_default_effort_gpt_6_astra",
+      "value": "medium",
+      "source": "openbrowse/agent/runner.py",
+      "pattern": "\"gpt-6-astra\": ModelReasoning\\([^,]+, \"(\\w+)\"",
+      "prose": "| `gpt-6-astra` | `low` to `max` | `medium` | `medium` |"
+    },
+    {
+      "key": "provider_default_effort_gpt_6_2_sol",
+      "value": "medium",
+      "source": "openbrowse/agent/runner.py",
+      "pattern": "\"gpt-6\\.2-sol\": ModelReasoning\\([^,]+, \"(\\w+)\"",
+      "prose": "| `gpt-6.2-sol` | `low` to `max` | `medium` | `medium` |"
+    },
+    {
+      "key": "provider_default_effort_gpt_6_1_sol",
+      "value": "medium",
+      "source": "openbrowse/agent/runner.py",
+      "pattern": "\"gpt-6\\.1-sol\": ModelReasoning\\([^,]+, \"(\\w+)\"",
+      "prose": "| `gpt-6.1-sol` | `low` to `max` | `medium` | `medium` |"
+    },
+    {
+      "key": "provider_default_effort_gpt_6_sol",
+      "value": "medium",
+      "source": "openbrowse/agent/runner.py",
+      "pattern": "\"gpt-6-sol\": ModelReasoning\\([^,]+, \"(\\w+)\"",
+      "prose": "| `gpt-6-sol` | `none` to `max` | `medium` | `medium` |"
+    },
+    {
+      "key": "provider_default_effort_gpt_6_1_terra",
+      "value": "medium",
+      "source": "openbrowse/agent/runner.py",
+      "pattern": "\"gpt-6\\.1-terra\": ModelReasoning\\([^,]+, \"(\\w+)\"",
+      "prose": "| `gpt-6.1-terra` | `none` to `max` | `medium` | `medium` |"
+    },
+    {
+      "key": "provider_default_effort_gpt_6_luna",
+      "value": "medium",
+      "source": "openbrowse/agent/runner.py",
+      "pattern": "\"gpt-6-luna\": ModelReasoning\\([^,]+, \"(\\w+)\"",
+      "prose": "| `gpt-6-luna` | `none` to `max` | `medium` | `medium` |"
+    },
+    {
       "key": "efforts_claude_opus_4_7",
       "value": "low, medium, high",
       "mode": "tokens",
@@ -301,7 +420,7 @@
       "key": "completeness_gate_pass_message",
       "value": "Completeness check passed",
       "source": "openbrowse/agent/runner.py",
-      "pattern": "summary=\\(\"(Completeness check passed) \u2014"
+      "pattern": "summary=\\(\"(Completeness check passed) —"
     },
     {
       "key": "cost_cap_message",
@@ -619,13 +738,7 @@
       "key": "enum_evidence_rejection_reason",
       "value": "rejected: no read page states it",
       "source": "openbrowse/agent/output_store.py",
-      "pattern": "f\"'\\{key\\}' = '\\{value\\}' (rejected: no read page states it)\\. Enum values \""
-    },
-    {
-      "key": "enum_evidence_rule",
-      "value": "must be observed on a page, never inferred or defaulted",
-      "source": "openbrowse/agent/output_store.py",
-      "pattern": "\"(must be observed on a page, never inferred or defaulted) \u2014 leave the \""
+      "pattern": "f\\\"'\\{key\\}' = '\\{value\\}' (rejected: no read page states it)\\. When the page \\\""
     },
     {
       "key": "openai_long_context_token_threshold",
@@ -633,6 +746,27 @@
       "source": "openbrowse/agent/cost.py",
       "pattern": "(?m)^_OPENAI_LONG_THRESHOLD = ([\\d_]+)$",
       "prose": "prompt exceeds 272,000 tokens"
+    },
+    {
+      "key": "haiku_long_context_token_threshold",
+      "value": "100_000",
+      "source": "openbrowse/agent/cost.py",
+      "pattern": "(?m)^_HAIKU_LONG_THRESHOLD = ([\\d_]+)$",
+      "prose": "has one for a prompt over 100,000"
+    },
+    {
+      "key": "fill_from_pages_batch",
+      "value": "16",
+      "source": "openbrowse/agent/tools.py",
+      "pattern": "(?m)^_FILL_BATCH = (\\d+)$",
+      "prose": "16 pages at a time"
+    },
+    {
+      "key": "dashboard_session_days_default",
+      "value": "30",
+      "source": "openbrowse/config.py",
+      "pattern": "\"DASHBOARD_SESSION_DAYS\", \"(\\d+)\"",
+      "prose": "Default `30`; `0` keeps it only until the browser closes"
     },
     {
       "key": "sessions_api_route_prefix",
@@ -808,7 +942,7 @@
     },
     {
       "key": "environment_variables",
-      "value": "SUDO_USER, OPENBROWSE_HOME, UPDATE_CHECK_HOURS, CLOUD_MAX_COST_FACTOR, KEEP_ALIVE_IDLE_TIMEOUT, API_KEY, DASHBOARD_USER, DASHBOARD_PASSWORD, ALLOW_INSECURE_NO_AUTH, ANTHROPIC_API_KEY, OPENAI_API_KEY, CAPSOLVER_API_KEY, CAPTCHA_MAX_COST_USD, MAX_CONCURRENT_SESSIONS, CHROME_LIGHT_FLAGS, DEFAULT_MODEL",
+      "value": "SUDO_USER, OPENBROWSE_HOME, UPDATE_CHECK_HOURS, CLOUD_MAX_COST_FACTOR, KEEP_ALIVE_IDLE_TIMEOUT, DASHBOARD_SESSION_DAYS, API_KEY, DASHBOARD_USER, DASHBOARD_PASSWORD, ALLOW_INSECURE_NO_AUTH, ANTHROPIC_API_KEY, OPENAI_API_KEY, CAPSOLVER_API_KEY, CAPTCHA_MAX_COST_USD, MAX_CONCURRENT_SESSIONS, CHROME_LIGHT_FLAGS, DEFAULT_MODEL",
       "mode": "all",
       "source": "openbrowse/config.py",
       "pattern": "os\\.environ\\.get\\(\"([A-Z_]+)\""
@@ -1031,13 +1165,6 @@
       "pattern": "headers=\\{\"(Retry-After)\": str\\(int\\(remaining\\) \\+ 1\\)\\}"
     },
     {
-      "key": "client_ip_forwarding_header",
-      "value": "x-forwarded-for",
-      "source": "openbrowse/auth_throttle.py",
-      "pattern": "conn\\.headers\\.get\\(\"(x-forwarded-for)\", \"\"\\)",
-      "prose": "The throttle honours `X-Forwarded-For`"
-    },
-    {
       "key": "interrupted_session_summary",
       "value": "Interrupted by server restart",
       "source": "openbrowse/db/crud.py",
@@ -1075,7 +1202,7 @@
       "value": "Xvfb, x11vnc, websockify",
       "mode": "all",
       "source": "openbrowse/browser/factory.py",
-      "pattern": "(?m)^\\s+\"(Xvfb|x11vnc|websockify)\",$"
+      "pattern": "\"(Xvfb|x11vnc|websockify)\","
     },
     {
       "key": "openai_long_effort_tiers",
@@ -1083,7 +1210,7 @@
       "mode": "tokens",
       "source": "openbrowse/agent/runner.py",
       "pattern": "_OPENAI_LONG_EFFORTS = \\(([^)]*)\\)",
-      "prose": "90 for OpenAI, rising to 240 at reasoning `high`, `xhigh` and `max`"
+      "prose": "rising to 300 at reasoning `high` and 480 at `xhigh` and `max`"
     },
     {
       "key": "cost_stop_summary_prefix",
@@ -1171,7 +1298,7 @@
     {
       "key": "failure_kinds",
       "mode": "all",
-      "value": "provider_rate_limit, provider_connection_error, provider_timeout, provider_server_error, provider_error, budget_exceeded, session_timeout, invalid_output, agent_failure",
+      "value": "provider_rate_limit, provider_connection_error, provider_timeout, provider_server_error, provider_error, budget_exceeded, no_display_capacity, session_timeout, invalid_output, agent_failure",
       "source": "openbrowse/agent/runner.py",
       "pattern": "return \"([a-z_]+)\", (?:None|\\d+|status_code), \""
     },
@@ -1283,6 +1410,17 @@
         "`The agent noted:`"
       ],
       "forbiddenProse": []
+    },
+    {
+      "key": "throttle_ignores_forwarding_header",
+      "source": "openbrowse/auth_throttle.py",
+      "pattern": "return conn\\.client\\.host",
+      "requiredProse": [
+        "never reads `X-Forwarded-For` itself"
+      ],
+      "forbiddenProse": [
+        "The throttle honours `X-Forwarded-For`"
+      ]
     }
   ]
 }

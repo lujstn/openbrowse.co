@@ -13,7 +13,7 @@ Prompt caching is always on and provider-managed: the system prompt and the late
 
 Two pricing details the engine gets right that a naive estimate would not:
 
-- OpenAI's `gpt-5.6` models have a higher tariff for requests whose prompt exceeds 272,000 tokens; the engine applies the long-context rate exactly when the provider does.
+- OpenAI's `gpt-5.6` and `gpt-6` models have a higher tariff for requests whose prompt exceeds 272,000 tokens, and `claude-haiku-5.5` has one for a prompt over 100,000. The engine applies the long-context rate exactly when the provider does.
 - CapSolver solves are priced from the cost field CapSolver itself returns per task, not a flat guess, and are folded into `totalCostUsd`. `CAPTCHA_MAX_COST_USD` (default `$0.03`) caps what a single **run** may spend on solving in total, not what one solve may cost; see [solving CAPTCHAs](/docs/captchas).
 
 Costs surface in three places: the session record's `llmCostUsd`, `totalCostUsd` and token counts (updated after every step, not just at the end), the per-step costs in the dashboard, and the run exports. Displayed dashboard figures round up to the whole cent, the amount actually charged.

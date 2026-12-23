@@ -65,9 +65,9 @@ The other seven are not declared at all, so they are dropped silently before you
 
 The matching response fields (`recordingUrls`, `screenshotUrl`, `workspaceId`, `proxyCountryCode`) are always empty or null.
 
-## 3. Fourteen of the cloud's model names are rejected
+## 3. Seventeen of the cloud's model names are rejected
 
-Browser Use Cloud's v3 `model` enum has 22 names. OpenBrowse implements 8 of them. Naming one of the other 14 fails at request time with a 422 rather than falling back to a default.
+Browser Use Cloud's v3 `model` enum has 24 names. OpenBrowse implements 7 of them. Naming one of the other 17 fails at request time with a 422 rather than falling back to a default.
 
 The cloud's own default, `claude-opus-4.7`, is supported here. It is not the *default* here, though, and that catches people the other way round:
 
@@ -75,7 +75,7 @@ The cloud's own default, `claude-opus-4.7`, is supported here. It is not the *de
 Omit `model` on the cloud and you get `claude-opus-4.7`. Omit it here and you get whatever the instance's `DEFAULT_MODEL` names, or, where that is unset, the default for whichever provider the instance has a key for, silently and without an error. On an OpenAI-configured instance that is a swap of provider as well as model, and it takes the reasoning depth with it either way. So a caller who names a model risks a 422, and a caller who relied on the cloud's default gets a quiet substitution instead. Set `model` explicitly and neither happens.
 </Callout>
 
-**Supported on both:** `claude-opus-4.7`, `claude-opus-4.8`, `claude-opus-4.6`, `claude-sonnet-5`, `claude-sonnet-4.6`, `gpt-5.6-sol`, `gpt-5.6-terra`, `gpt-5.6-luna`.
+**Supported on both:** `claude-opus-4.7`, `claude-opus-4.8`, `claude-opus-4.6`, `claude-sonnet-5`, `gpt-5.6-sol`, `gpt-5.6-terra`, `gpt-5.6-luna`.
 
 **Rejected here, with the nearest equivalent:**
 
@@ -84,10 +84,10 @@ Omit `model` on the cloud and you get `claude-opus-4.7`. Omit it here and you ge
 | `bu-mini`, `bu-max`, `bu-ultra` | No equivalent. These are tiers rather than models; pick a model by name |
 | `gemini-3-flash`, `gemini-3-pro`, `gemini-3.1-pro`, `gemini-3.5-flash` | Google is not supported yet |
 | `gpt-5.2`, `gpt-5.5`, `gpt-5-mini`, `gpt-5.4-mini` | Use `gpt-5.6-sol`, `gpt-5.6-terra` or `gpt-5.6-luna` |
-| `claude-haiku-4.5` | Use `claude-sonnet-4.6` |
-| `glm-5.2`, `minimax-m3` | No equivalent |
+| `claude-haiku-4.5` | Use `claude-haiku-5.5` |
+| `glm-5.2`, `glm-5.3-flash`, `minimax-m3`, `grok-4.6`, `deepseek-v4-flash-vision` | No equivalent |
 
-OpenBrowse also serves models the cloud's v3 enum does not offer: `claude-opus-5`, `claude-fable-5`, `claude-mythos-5`, and a `[1m]` long-context variant of every Anthropic name. Of those, the cloud reaches `claude-opus-5` and `claude-fable-5` through its v4 runs API only, and has no equivalent of `claude-mythos-5` or the `[1m]` variants at all. The full list is on [choosing a model](/docs/models).
+OpenBrowse also serves models the cloud's v3 enum does not offer: every GPT-6 model, every Claude 5 model other than `claude-sonnet-5`, `claude-sonnet-4.6`, and a `[1m]` long-context variant of every Anthropic name. The cloud reaches some of those through its v4 runs API only, such as `claude-opus-5.5` and `gpt-6.2-sol`. As of December 2026 neither of its APIs lists `claude-opus-5.6`, `claude-sonnet-5.6`, `claude-haiku-5.5`, `gpt-6.3-astra`, any Mythos model or the `[1m]` variants. The full list is on [choosing a model](/docs/models).
 
 ## 4. `thinkingLevel: null` is rejected
 

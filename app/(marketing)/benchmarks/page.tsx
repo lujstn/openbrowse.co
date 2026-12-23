@@ -188,7 +188,13 @@ export default function Page() {
           ))}
         </div>
 
-        <div className="mt-10 space-y-3">
+        <p className="mt-10 text-[14px] leading-relaxed text-dim">
+          OpenBrowse supports every model below, but only the {shape.models} in the runs
+          table have been benchmarked. The newer Claude and GPT-6 models are ready to use
+          and have not been measured yet.
+        </p>
+
+        <div className="mt-4 space-y-3">
           {models.providers.map((provider) => (
             <div
               key={provider.name}
