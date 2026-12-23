@@ -755,6 +755,13 @@
       "prose": "has one for a prompt over 100,000"
     },
     {
+      "key": "fill_from_pages_page_chars",
+      "value": "30_000",
+      "source": "openbrowse/agent/tools.py",
+      "pattern": "(?m)^_FILL_PAGE_CHARS = ([\\d_]+)$",
+      "prose": "up to 30,000 characters of a page"
+    },
+    {
       "key": "fill_from_pages_batch",
       "value": "16",
       "source": "openbrowse/agent/tools.py",
@@ -1436,6 +1443,24 @@
       "pattern": "summary \\+= f\"\\. The agent noted: ",
       "requiredProse": [
         "`The agent noted:`"
+      ],
+      "forbiddenProse": []
+    },
+    {
+      "key": "refusal_fallback_neighbour",
+      "source": "openbrowse/agent/runner.py",
+      "pattern": "\"claude-opus-5-6\": \\(\"claude-opus-5-5\",",
+      "requiredProse": [
+        "`claude-opus-5.5` in place of `claude-opus-5.6`"
+      ],
+      "forbiddenProse": []
+    },
+    {
+      "key": "refusal_message",
+      "source": "openbrowse/agent/runner.py",
+      "pattern": "\\{served\\} declined this step \"\\s+f\"\\(safety classifier: ",
+      "requiredProse": [
+        "declined this step (safety classifier: "
       ],
       "forbiddenProse": []
     },

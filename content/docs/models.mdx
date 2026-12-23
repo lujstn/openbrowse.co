@@ -93,6 +93,12 @@ A few provider mechanics behind that table:
 - OpenAI models run against the Responses API, because the chat completions endpoint rejects `max`. The GPT-6 Astra models, `gpt-6.2-sol` and `gpt-6.1-sol` always reason, so they reject `none`.
 - `claude-mythos-5.2` and `claude-mythos-5.1` only answer for organisations Anthropic has verified, and Anthropic keeps data for 30 days on `claude-opus-5.6` and the Fable models. An organisation set to zero data retention cannot use those without Anthropic's agreement.
 
+## When Claude declines a step
+
+Recent Claude models have safety classifiers that can decline a request. On the Opus 5, Fable and newer Sonnet models, OpenBrowse asks Anthropic to retry a declined step on the closest model it permits, for example `claude-opus-5.5` in place of `claude-opus-5.6`. Only that step moves: the next one goes to the model you named. The step is [priced at the rates of the model that answered](/docs/cost).
+
+Where no permitted model can take over, or that one declines too, the step fails with a message naming the model and the classifier, such as `claude-opus-5-6 declined this step (safety classifier: bio)`. OpenAI models have no such retry, and a refusal from one is reported in the same `declined this step` form.
+
 ## Long context variants
 
 Every Anthropic model name accepts a `[1m]` suffix, for example `claude-opus-4.8[1m]` or `claude-sonnet-5[1m]`, which requests the provider's 1M-token context window for that session. The suffix is stripped before the model is resolved, so it works on the 5-series names as well as the 4.x ones. Useful for runs that read many large pages into a single conversation. `claude-haiku-5.5` costs five times as much once a prompt passes 100,000 tokens; see [cost control](/docs/cost).
