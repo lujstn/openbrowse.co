@@ -1519,6 +1519,15 @@
         "A single site storing more than 1 MB is not kept"
       ],
       "forbiddenProse": []
+    },
+    {
+      "key": "always_reasoning_claude_drops_thinking_field",
+      "source": "openbrowse/agent/runner.py",
+      "pattern": "\"use_thinking\": _wants_thinking_field\\(model\\)",
+      "requiredProse": [
+        "Claude Opus 5.6 and Sonnet 5.6 need OpenBrowse v1.13.2 or later"
+      ],
+      "forbiddenProse": []
     }
   ]
 }
