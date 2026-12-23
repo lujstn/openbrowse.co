@@ -64,10 +64,29 @@ jobs:
         env:
           OPENBROWSE_CFF: .upstream/CITATION.cff
 
+      # @nonobvious(must-hold) a failure here must not stop the pull request: prose has to be corrected by
+      # hand, and until it is, stopping would leave the site naming an old release with nobody told
       - name: Verify upstream data and documented application facts
+        id: verify
+        continue-on-error: true
         run: |
-          npm run check:upstream
-          npm run check:facts
+          status=0
+          npm run check:upstream 2>&1 | tee verify.log || status=1
+          npm run check:facts 2>&1 | tee -a verify.log || status=1
+          {
+            echo "summary<<VERIFY_EOF"
+            if [ "$status" -eq 0 ]; then
+              echo "The benchmark data and documented facts match upstream."
+            else
+              echo "**Some published claims no longer match upstream.** Correct them on this branch before merging:"
+              echo
+              grep -E '^  - ' verify.log || echo "See the workflow run for details."
+            fi
+            echo "VERIFY_EOF"
+          } >> "$GITHUB_OUTPUT"
+          rm verify.log
+          exit "$status"
+        shell: bash
         env:
           OPENBROWSE_README: .upstream/README.md
           OPENBROWSE_REPO: .upstream
@@ -86,6 +105,8 @@ jobs:
             diff before merging: benchmark result-count changes still require
             manual review, and a removed endpoint is a breaking change for
             anyone following these docs.
+
+            ${{ steps.verify.outputs.summary }}
           branch: refresh/release-data
           delete-branch: true
           add-paths: |
@@ -93,3 +114,9 @@ jobs:
             data/release.json
             data/benchmarks.json
             content/docs/api
+
+      - name: Fail if the published claims have drifted
+        if: steps.verify.outcome == 'failure'
+        run: |
+          echo "::error::Published claims no longer match upstream; see the verify step and the pull request."
+          exit 1

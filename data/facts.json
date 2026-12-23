@@ -769,6 +769,34 @@
       "prose": "Default `30`; `0` keeps it only until the browser closes"
     },
     {
+      "key": "profile_max_sites",
+      "value": "50",
+      "source": "openbrowse/profiles/policy.py",
+      "pattern": "(?m)^MAX_SITES = (\\d+)$",
+      "prose": "up to 50 sites"
+    },
+    {
+      "key": "profile_max_storage_mb",
+      "value": "2",
+      "source": "openbrowse/profiles/policy.py",
+      "pattern": "(?m)^MAX_STORAGE_CHARS = (\\d+) \\* 1024 \\* 1024$",
+      "prose": "and 2 MB in total"
+    },
+    {
+      "key": "profile_site_idle_days",
+      "value": "30",
+      "source": "openbrowse/profiles/policy.py",
+      "pattern": "(?m)^SITE_IDLE_EXPIRY_S = (\\d+) \\* 24 \\* 3600$",
+      "prose": "no session has opened for 30 days"
+    },
+    {
+      "key": "profile_max_cookies",
+      "value": "3000",
+      "source": "openbrowse/profiles/policy.py",
+      "pattern": "(?m)^MAX_COOKIES = (\\d+)$",
+      "prose": "a profile holds at most 3,000"
+    },
+    {
       "key": "sessions_api_route_prefix",
       "value": "/v3/sessions",
       "source": "openbrowse/api/sessions.py",
@@ -1421,6 +1449,35 @@
       "forbiddenProse": [
         "The throttle honours `X-Forwarded-For`"
       ]
+    },
+    {
+      "key": "profile_drops_session_storage",
+      "source": "openbrowse/profiles/storage.py",
+      "pattern": "sessionStorage is dropped",
+      "requiredProse": [
+        "`sessionStorage` is ignored on import and never saved"
+      ],
+      "forbiddenProse": [
+        "`localStorage` and `sessionStorage`"
+      ]
+    },
+    {
+      "key": "profile_cookie_checkpoint",
+      "source": "openbrowse/profiles/sync.py",
+      "pattern": "(?m)^CHECKPOINT_S = 60\\.0$",
+      "requiredProse": [
+        "its cookies are saved to the profile every minute"
+      ],
+      "forbiddenProse": []
+    },
+    {
+      "key": "profile_site_size_cap",
+      "source": "openbrowse/profiles/policy.py",
+      "pattern": "(?m)^MAX_SITE_CHARS = 1024 \\* 1024$",
+      "requiredProse": [
+        "A single site storing more than 1 MB is not kept"
+      ],
+      "forbiddenProse": []
     }
   ]
 }

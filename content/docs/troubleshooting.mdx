@@ -76,7 +76,7 @@ No default password ships, and this is why. A known pair would be a working cred
 
 **`'x' is not a valid model`:** the model name is not in the supported list, also in [choosing a model](/docs/models).
 
-**A session reports that its profile is also open elsewhere:** this is an informational `sharedProfile` event, not an error. Both sessions continue against private copies and merge their own cookie and storage changes back when they close. If two sessions change the same key, the later merge wins; use separate profiles only when the runs must have isolated login state.
+**A session reports that its profile is also open elsewhere:** this is an informational `sharedProfile` event, not an error. Both sessions continue in their own browsers and merge their own cookie and storage changes back when they close. If two sessions change the same key, the later merge wins; use separate profiles only when the runs must have isolated login state.
 
 **Session errors at launch with `needs OPENAI_API_KEY` (or `ANTHROPIC_API_KEY`):** the model's provider key is missing from `.env`.
 

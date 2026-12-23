@@ -3,7 +3,7 @@ title: "Profiles"
 description: "Keep agents logged in across sessions, and import your existing Browser Use Cloud profiles so profileId references keep working unchanged."
 ---
 
-A profile is a persistent browser storage jar: cookies plus `localStorage` and `sessionStorage` per origin, held on disk in [Playwright storage-state format](https://playwright.dev/docs/api/class-browsercontext#browser-context-storage-state). Attach one to a session and the agent starts already logged in to whatever that profile was logged in to, instead of hitting a sign-in wall on every run.
+A profile is a persistent browser storage jar: cookies plus `localStorage` per origin, held on disk in [Playwright storage-state format](https://playwright.dev/docs/api/class-browsercontext#browser-context-storage-state). Attach one to a session and the agent starts already logged in to whatever that profile was logged in to, instead of hitting a sign-in wall on every run.
 
 Profiles are the difference between an agent that can read a public listing and one that can work inside an authenticated application.
 
@@ -25,7 +25,7 @@ curl https://your-host/v3/profiles \
   -H "Authorization: Bearer $OPENBROWSE_API_KEY"
 ```
 
-Each profile in the response includes its `cookieDomains`, the domains the jar currently holds cookies for, and `lastUsedAt`, which updates whenever a session loads the profile. Rename with `PATCH /v3/profiles/{id}`, delete with `DELETE /v3/profiles/{id}` (which also removes the jar from disk).
+Each profile in the response includes its `cookieDomains`, the domains the jar currently holds cookies for, and `lastUsedAt`, which updates whenever a session loads the profile. Rename with `PATCH /v3/profiles/{id}`, delete with `DELETE /v3/profiles/{id}` (which also removes the jar from disk). To see what a profile holds, open it from the dashboard's **Profiles** page: its data is listed site by site, and you can delete one site or all of them.
 
 ## Import from Browser Use Cloud
 
@@ -75,7 +75,11 @@ Verify with `GET /v3/profiles/<id>`, or the **Profiles** page in the dashboard, 
 }
 ```
 
-`origins` carries each origin's `localStorage` and `sessionStorage`, which the browser restores on load. A session works against a private copy of the profile and merges its changes back when the browser closes, so cookies acquired or refreshed during the run persist without flattening changes another session made meanwhile. The merge and final write are locked per profile, atomic and shielded against shutdown.
+`origins` carries each origin's `localStorage`. `sessionStorage` is ignored on import and never saved, because a browser only keeps it for the life of a tab.
+
+Before the agent takes over, cookies go into the browser's own jar and each site's `localStorage` into that site's own storage, so a page only ever sees its own site's data. While the session runs, its cookies are saved to the profile every minute, so an interrupted run loses at most about a minute of logins. When it ends, the cookies and the storage of the sites it opened are merged back. Each write is atomic and locked per profile.
+
+If a profile cannot be loaded, the session starts signed out, says so in the live feed and leaves the profile untouched.
 
 <Callout type="warn">
 These files are live session credentials. Anyone holding one is logged in as you on every site it covers. Never commit them; a source checkout git-ignores `data/` for this reason, and an installed copy keeps it out of the repository altogether by writing under `~/.openbrowse` instead. Treat a profile export with the same care as a password manager export.
@@ -96,11 +100,22 @@ For credentials the agent must type rather than carry as cookies, use `sensitive
 
 ## Sharing one profile between sessions
 
-Concurrent sessions may use the same profile. Each starts from the profile state available when its private copy is opened, then a three-way merge applies only the keys that session changed on top of whatever the profile holds when the session finishes. Cookies are keyed by name, domain and path; `localStorage` and `sessionStorage` are merged per origin and key. Unrelated logins, preferences and cart changes therefore survive sessions closing in either order.
+Concurrent sessions may use the same profile. Each starts from what the profile holds when its browser opens, then a three-way merge applies only the keys that session changed on top of whatever the profile holds when the session finishes. Cookies are keyed by name, domain and path; `localStorage` is merged per origin and key, and only for sites the session opened. Unrelated logins, preferences and cart changes therefore survive sessions closing in either order.
 
 If two sessions change the same key, the session that merges later wins. A stale deletion does not remove a value another session refreshed after the deleting session began. A queued session that starts after an earlier session has finished sees that earlier session's merged state; sessions already running do not receive one another's changes live.
 
-The live feed records a `system` event with action `sharedProfile` when a session opens a profile another session is already using. It is informational: both runs continue. Private working copies are removed after merging and any copies orphaned by a crash are discarded at the next startup, rather than being merged long after their session ended.
+The live feed records a `system` event with action `sharedProfile` when a session opens a profile another session is already using. It is informational: both runs continue.
+
+## What a profile keeps
+
+A profile follows the same rules a browser does, so it cannot grow without limit and slow every page down. These apply on every write:
+
+- Stored data is kept for up to 50 sites and 2 MB in total. Past that, whole sites go, least recently used first.
+- A single site storing more than 1 MB is not kept.
+- A site no session has opened for 30 days loses its stored data.
+- Expired cookies are dropped, and a profile holds at most 3,000.
+
+Losing a site's stored data does not remove its cookies, though some sites keep their login in `localStorage` and will ask you to sign in again. Profiles from before 1.12.3 are brought under these limits the first time the newer version starts, and the original is kept beside each one as `<profile-id>.json.pre-limits`. That backup is still a live credential, and deleting the profile does not delete it.
 
 ## Listing and organising profiles
 
