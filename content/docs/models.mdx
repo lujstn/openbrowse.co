@@ -95,7 +95,7 @@ Every one of those also accepts the `[1m]` suffix, so `claude-sonnet-5[1m]` and 
 
 **Google:** not yet.
 
-Browser Use Cloud's v3 `model` enum has 22 names and OpenBrowse implements 8 of them, so a client that names a model explicitly may be naming one that fails here with a 422 rather than falling back. The cloud's default, `claude-opus-4.7`, is supported, so this only bites callers who set `model` themselves. See [migrating from Browser Use Cloud](/docs/migrating) for the mapping in both directions.
+Browser Use Cloud's v3 `model` enum has 24 names and OpenBrowse implements 7 of them, so a client that names a model explicitly may be naming one that fails here with a 422 rather than falling back. The cloud's default, `claude-opus-4.7`, is supported, so this only bites callers who set `model` themselves. See [migrating from Browser Use Cloud](/docs/migrating) for the mapping in both directions.
 
 `DEFAULT_MODEL` in the instance's `.env` decides which model a request that names none gets, and it is editable from the dashboard's Settings page. Leave it unset and the instance falls back to the default for whichever provider key it holds, reporting `gpt-5.6-terra` when neither key is configured. The dashboard's picker narrows the same way, offering only the families whose key is present, though an instance with no keys at all still gets the full list so that a fresh install renders a usable form. [Installation](/docs/installation#configuration) lists it alongside every other variable.
 

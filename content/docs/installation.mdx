@@ -131,6 +131,7 @@ To configure by hand instead, create `.env` in [the home directory above](#where
 | `CAPTCHA_MAX_COST_USD` | Optional. Ceiling on what one **run** may spend on CAPTCHA solving in total, default `0.03`. Once a run's solves have reached it, further solves are refused rather than attempted. Each solve's real cost is added to the session total |
 | `DASHBOARD_USER` | Optional. Dashboard username, default `admin` |
 | `DASHBOARD_PASSWORD` | Optional. Dashboard password. Defaults to `API_KEY`. The setup wizard requires at least 8 characters; a value you write here by hand is not measured |
+| `DASHBOARD_SESSION_DAYS` | Optional. How many days a dashboard sign-in lasts, renewed as you use it. Default `30`; `0` keeps it only until the browser closes. Changing the password ends every sign-in |
 | `MAX_CONCURRENT_SESSIONS` | Optional. Concurrent sessions, default 1. Budget roughly 2GB RAM and one core each. Over the cap a session is accepted and queued rather than refused, and the create call returns straight away |
 | `KEEP_ALIVE_IDLE_TIMEOUT` | Optional. Seconds a finished `keepAlive` session waits, browser still open, for its next follow-up before closing itself. Default `600`; `0` parks indefinitely, until the session is stopped or its display slot is claimed by a new one |
 | `CHROME_LIGHT_FLAGS` | Optional. Set to `1` to start every browser in the lighter profile described under [sizing it for your machine](#sizing-it-for-your-machine). Default off |
@@ -178,7 +179,7 @@ curl http://<your-host>:8420/health
 { "status": "ok" }
 ```
 
-`/health` is unauthenticated. `/health/details` requires the API key and additionally reports how many sessions are running right now. Then open `http://<your-host>:8420/` for the dashboard, which signs in with `DASHBOARD_USER` and `DASHBOARD_PASSWORD` over HTTP Basic auth.
+`/health` is unauthenticated. `/health/details` requires the API key and additionally reports how many sessions are running right now. Then open `http://<your-host>:8420/` for the dashboard, which signs in with `DASHBOARD_USER` and `DASHBOARD_PASSWORD` over HTTP Basic auth and then keeps you signed in for `DASHBOARD_SESSION_DAYS`.
 
 ## Run it as a service
 

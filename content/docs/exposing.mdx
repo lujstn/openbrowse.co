@@ -53,7 +53,7 @@ Funnel makes the instance publicly reachable. The only thing between the interne
 
 ## What the server does on its own
 
-Failed authentication attempts are throttled per client IP, and a throttled request comes back as `429` with a `Retry-After` header saying how long to wait: the first five failures are free, then each further failure doubles a lockout interval, starting at one second and capped at fifteen minutes, until a successful authentication clears the record. The throttle honours `X-Forwarded-For`, so it identifies real visitors correctly behind Funnel or a reverse proxy. It covers the API, the dashboard, and the VNC websocket handshake alike, and its state is in memory, resetting on restart.
+Failed authentication attempts are throttled per client IP, and a throttled request comes back as `429` with a `Retry-After` header saying how long to wait: the first five failures are free, then each further failure doubles a lockout interval, starting at one second and capped at fifteen minutes, until a successful authentication clears the record. The throttle goes by the address of the connection and never reads `X-Forwarded-For` itself, because a caller can write anything there and earn a fresh allowance with every guess. The server only accepts that header from a proxy on the same machine, which covers Funnel, so real visitors are still told apart. Visitors arriving through a proxy on another host share one allowance unless you name that host in uvicorn's `FORWARDED_ALLOW_IPS` environment variable. It covers the API, the dashboard, and the VNC websocket handshake alike, and its state is in memory, resetting on restart.
 
 This blunts online guessing; it does not substitute for a strong key.
 
