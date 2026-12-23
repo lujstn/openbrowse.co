@@ -69,7 +69,7 @@ The feed usually shows the problem directly. Things worth scanning for:
 - **`Stopped: Cost $X exceeded budget $Y`.** The cost cap fired, and the session carries `failureKind: "budget_exceeded"`. Whatever the run had produced is kept; see [cost control](/docs/cost).
 - **A failed session's `failureKind`.** Before reading the feed at all, check it. A `provider_rate_limit` or `provider_server_error` says the run failed for a reason that has nothing to do with your task or the site, and is worth simply retrying. [How OpenBrowse works](/docs/concepts) lists the full set.
 - **A `system` pressure warning at launch.** Failures in that run may be environmental (an overloaded host missing embed attach windows) rather than site changes. Re-run when the host is quiet before concluding anything.
-- **`Step timed out and was cancelled before completing`.** One step exceeded 520 seconds; the run continues, but repeated occurrences usually mean the host is underpowered for the page.
+- **`Step timed out and was cancelled before completing`.** One step exceeded its limit, which is 520 seconds and longer at reasoning `high` and above; the run continues, but repeated occurrences usually mean the host is underpowered for the page.
 
 ## Exporting a run
 
